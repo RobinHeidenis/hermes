@@ -1,38 +1,73 @@
-import { Card, HoverCard, Text, Title } from "@mantine/core";
-import { HelpCircleIcon } from "lucide-react";
-import { DefaultWorkspaceForm } from "./DefaultWorkspaceForm";
-import type { RouterOutputs } from "~/utils/api";
+import { Button, Card, HoverCard, Select, Text, Title } from "@mantine/core";
+import { useForm } from "@mantine/form";
+import { useMutation, useSuspenseQuery } from "@tanstack/react-query";
+import { CheckIcon, CircleQuestionMarkIcon } from "lucide-react";
+import { menuQuery, workspacesQuery } from "~/lib/queries";
+import { setDefaultWorkspace } from "~/server/functions/workspaces";
 
-export const DefaultWorkspaceCard = ({
-  workspaces,
-  defaultWorkspace,
-}: {
-  defaultWorkspace: RouterOutputs["user"]["getDefaultWorkspace"] | undefined;
-  workspaces: RouterOutputs["workspace"]["getWorkspaces"];
-}) => (
+const toOptions = (workspaces: { id: string; name: string }[]) =>
+  workspaces.map(({ id, name }) => ({ value: id, label: name }));
+
+export const DefaultWorkspaceCard = () => (
   <Card className={"mt-5"}>
     <div className={"flex items-center"}>
       <Title order={5}>Default workspace</Title>
       <HoverCard withArrow position={"top"}>
         <HoverCard.Target>
-          <HelpCircleIcon className={"ml-2 h-4 w-4"} />
+          <CircleQuestionMarkIcon className={"ml-2 h-4 w-4"} />
         </HoverCard.Target>
-
-        <HoverCard.Dropdown w={"24rem"}>
-          <Text>
-            The workspace that is used by default when taking actions, such as
-            creating a list through the command menu.
-          </Text>
-          <Text className={"mt-4"}>
-            This is also the default workspace you get loaded into when logging
-            in on the workspaces page.
-          </Text>
+        <HoverCard.Dropdown w={"24rem"} maw={"90vw"}>
+          <Text>The workspace that gets its own shortcut in the header.</Text>
         </HoverCard.Dropdown>
       </HoverCard>
     </div>
-    <DefaultWorkspaceForm
-      workspaces={workspaces}
-      defaultWorkspaceId={defaultWorkspace?.id}
-    />
+    <DefaultWorkspaceForm />
   </Card>
 );
+
+const DefaultWorkspaceForm = () => {
+  const { data: workspaces } = useSuspenseQuery(workspacesQuery);
+  const { data: menu } = useSuspenseQuery(menuQuery);
+  const form = useForm({
+    initialValues: { workspaceId: menu.defaultWorkspaceId },
+  });
+  const { mutate, isPending } = useMutation({
+    mutationFn: (values: typeof form.values) =>
+      setDefaultWorkspace({ data: values }),
+    onSuccess: (_data, values) => form.resetDirty(values),
+  });
+
+  return (
+    <form
+      className={"flex flex-col"}
+      onSubmit={form.onSubmit((values) => mutate(values))}
+    >
+      <Select
+        className={"mt-3"}
+        placeholder={"None"}
+        aria-label={"Default workspace"}
+        clearable
+        data={[
+          {
+            group: "Your workspaces",
+            items: toOptions(workspaces.ownedWorkspaces),
+          },
+          {
+            group: "Collaborating workspaces",
+            items: toOptions(workspaces.collaboratingWorkspaces),
+          },
+        ]}
+        {...form.getInputProps("workspaceId")}
+      />
+      <Button
+        className={"mt-5 w-32 self-end"}
+        leftSection={<CheckIcon />}
+        disabled={!form.isDirty()}
+        loading={isPending}
+        type={"submit"}
+      >
+        Save
+      </Button>
+    </form>
+  );
+};

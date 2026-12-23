@@ -1,7 +1,9 @@
-import { api } from "~/utils/api";
-import { LeadingActions, SwipeAction } from "react-swipeable-list";
-import { CheckIcon, UndoIcon } from "lucide-react";
 import { useLocalStorage } from "@mantine/hooks";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { CheckIcon, UndoIcon } from "lucide-react";
+import { LeadingActions, SwipeAction } from "react-swipeable-list";
+import { listQuery, updateOptimistically } from "~/lib/queries";
+import { checkItem } from "~/server/functions/lists";
 
 export const LeftActions = ({
   itemChecked,
@@ -12,43 +14,31 @@ export const LeftActions = ({
   itemId: string;
   listId: string;
 }) => {
-  const utils = api.useUtils();
+  const queryClient = useQueryClient();
   const [, setHasCheckedItems] = useLocalStorage({
     key: "hasCheckedItems",
     defaultValue: false,
   });
 
-  const { mutate: setItemChecked } = api.item.setItemChecked.useMutation({
-    onMutate: async (checkedItem) => {
+  const { mutate } = useMutation({
+    mutationFn: (checked: boolean) => checkItem({ data: { itemId, checked } }),
+    onMutate: (checked) => {
       setHasCheckedItems(true);
-      await utils.list.getList.cancel({ listId });
-      const previousList = utils.list.getList.getData({ listId });
-      utils.list.getList.setData({ listId }, (data) => {
-        if (!data) return data;
-        const updatedItems = data.items.map((i) =>
-          i.id === checkedItem.itemId
-            ? { ...i, checked: checkedItem.checked }
-            : i,
-        );
-        return { ...data, items: updatedItems };
-      });
-
-      return { previousList, checkedItem };
+      return updateOptimistically(queryClient, listQuery(listId), (list) => ({
+        ...list,
+        items: list.items.map((item) =>
+          item.id === itemId ? { ...item, checked } : item,
+        ),
+      }));
     },
-    onError: (_error, _list, context) => {
-      utils.list.getList.setData({ listId }, context?.previousList);
-    },
-    onSettled: () => utils.list.getList.invalidate({ listId }),
+    onError: (_error, _checked, result) => result?.rollback(),
   });
+
   return (
     <LeadingActions>
-      <SwipeAction
-        onClick={() => {
-          setItemChecked({ itemId, listId, checked: !itemChecked });
-        }}
-      >
+      <SwipeAction onClick={() => mutate(!itemChecked)}>
         <div
-          className={`flex h-full flex-col !justify-center ${
+          className={`flex h-full flex-col justify-center! ${
             itemChecked ? "bg-yellow-700" : "bg-green-800"
           } pl-5`}
         >

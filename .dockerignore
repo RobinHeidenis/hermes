@@ -1,0 +1,10 @@
+.git
+.github
+.env*
+.idea
+.nitro
+.output
+.tanstack
+data
+node_modules
+screenshots

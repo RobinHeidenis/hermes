@@ -1,58 +1,31 @@
+import { DragDropContext, Droppable, type DropResult } from "@hello-pangea/dnd";
+import { useQueryClient } from "@tanstack/react-query";
 import type { PropsWithChildren } from "react";
-import type { RouterOutputs } from "~/utils/api";
-import { api } from "~/utils/api";
-import type { DropResult } from "@hello-pangea/dnd";
-import { DragDropContext, Droppable } from "@hello-pangea/dnd";
-
-const reorder = (
-  list: RouterOutputs["list"]["getList"]["items"],
-  startIndex: number,
-  endIndex: number,
-) => {
-  const result = Array.from(list);
-  const [removed] = result.splice(startIndex, 1);
-
-  if (!removed) return result;
-
-  result.splice(endIndex, 0, removed);
-
-  return result;
-};
+import { listQuery } from "~/lib/queries";
 
 export const SortingListWrapper = ({
-  items,
   children,
   listId,
-  setUpdateAmount,
-  updateAmount,
-}: PropsWithChildren<{
-  items: RouterOutputs["list"]["getList"]["items"];
-  listId: string;
-  setUpdateAmount: (updateAmount: number) => void;
-  updateAmount: number;
-}>) => {
-  const utils = api.useUtils();
+  onReorder,
+}: PropsWithChildren<{ listId: string; onReorder: () => void }>) => {
+  const queryClient = useQueryClient();
 
-  const handleDragEnd = (result: DropResult) => {
-    if (!result.destination) return;
+  const handleDragEnd = ({ source, destination }: DropResult) => {
+    if (!destination || destination.index === source.index) return;
 
-    if (result.destination.index === result.source.index) return;
-
-    const movedItems = reorder(
-      [...items],
-      result.source.index,
-      result.destination.index,
-    );
-
-    utils.list.getList.setData({ listId }, (data) => {
-      if (!data) return data;
+    queryClient.setQueryData(listQuery(listId).queryKey, (list) => {
+      const moved = list?.items[source.index];
+      if (!list || !moved) return list;
       return {
-        ...data,
-        items: movedItems,
+        ...list,
+        items: list.items
+          .toSpliced(source.index, 1)
+          .toSpliced(destination.index, 0, moved),
       };
     });
-    setUpdateAmount(updateAmount + 1);
+    onReorder();
   };
+
   return (
     <DragDropContext onDragEnd={handleDragEnd}>
       <Droppable droppableId={"list"}>

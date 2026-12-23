@@ -1,0 +1,13 @@
+services:
+  hermes:
+    build: .
+    image: ghcr.io/robinheidenis/hermes:latest
+    restart: unless-stopped
+    init: true
+    env_file: .env
+    environment:
+      TZ: Europe/Amsterdam
+    ports:
+      - "127.0.0.1:3000:3000"
+    volumes:
+      - ./data:/data

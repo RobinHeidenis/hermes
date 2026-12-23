@@ -1,72 +1,35 @@
-import { Button, Loader, TextInput } from "@mantine/core";
-import { useForm, zodResolver } from "@mantine/form";
 import { modals } from "@mantine/modals";
-import { api } from "~/utils/api";
-import { PlusIcon } from "lucide-react";
-import { useRouter } from "next/router";
-import { useEffect } from "react";
-import { createListSchema } from "~/schemas/createList";
+import { useMutation } from "@tanstack/react-query";
+import { useNavigate } from "@tanstack/react-router";
+import { NameForm } from "~/components/modals/NameForm";
+import { createListSchema } from "~/schemas/list";
+import { createList } from "~/server/functions/lists";
+
+const nameSchema = createListSchema.pick({ name: true });
 
 const CreateListModal = ({ workspaceId }: { workspaceId: string }) => {
-  const form = useForm({
-    initialValues: {
-      name: "",
-      workspaceId,
-    },
-    validate: zodResolver(createListSchema),
+  const navigate = useNavigate();
+  const { mutate, isPending } = useMutation({
+    mutationFn: (name: string) => createList({ data: { name, workspaceId } }),
+    onSuccess: ({ id }) =>
+      navigate({
+        to: "/workspace/$workspaceId/list/$listId",
+        params: { workspaceId, listId: id },
+      }),
   });
-  const { mutateAsync, isLoading } = api.list.create.useMutation();
-  const router = useRouter();
-
-  useEffect(() => {
-    window.history.pushState({}, "", `${router.asPath}/new`);
-
-    return () => window.history.pushState({}, "", router.asPath);
-  }, [router.asPath]);
 
   return (
-    <form
-      onSubmit={form.onSubmit(
-        // eslint-disable-next-line @typescript-eslint/no-misused-promises
-        async ({ name }) => {
-          const id = await mutateAsync({ name, workspaceId });
-          await router.push(`${router.asPath}/list/${id}`);
-          modals.closeAll();
-        },
-      )}
-      className={"flex flex-col"}
-    >
-      <TextInput
-        label={"Name"}
-        placeholder={"Groceries"}
-        data-autofocus
-        {...form.getInputProps("name")}
-      />
-      <Button
-        type={"submit"}
-        className={"mt-5 self-end"}
-        disabled={!form.isValid()}
-        leftSection={
-          isLoading ? (
-            <Loader color={"white"} size={"xs"} />
-          ) : (
-            <PlusIcon className={"h-4 w-4"} />
-          )
-        }
-      >
-        Create
-      </Button>
-    </form>
+    <NameForm
+      schema={nameSchema}
+      placeholder={"Groceries"}
+      isPending={isPending}
+      onSubmit={mutate}
+    />
   );
 };
 
-export const openCreateListModal = ({
-  workspaceId,
-}: {
-  workspaceId: string;
-}) => {
+export const openCreateListModal = (props: { workspaceId: string }) =>
   modals.open({
     title: "Create a new list",
-    children: <CreateListModal workspaceId={workspaceId} />,
+    children: <CreateListModal {...props} />,
   });
-};

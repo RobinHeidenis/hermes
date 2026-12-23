@@ -1,5 +1,4 @@
-import { useDisclosure } from "@mantine/hooks";
-import { Avatar, Popover } from "@mantine/core";
+import { Avatar, HoverCard } from "@mantine/core";
 import { UserCard } from "~/components/user/UserCard";
 
 export const UserAvatar = ({
@@ -7,24 +6,14 @@ export const UserAvatar = ({
   image,
 }: {
   name: string;
-  image: string;
-}) => {
-  const [opened, { close, open }] = useDisclosure(false);
-
-  return (
-    <Popover withArrow position={"bottom-start"} opened={opened}>
-      <Popover.Target>
-        <Avatar
-          src={image}
-          size={"sm"}
-          className={"mr-2"}
-          onMouseEnter={open}
-          onMouseLeave={close}
-        />
-      </Popover.Target>
-      <Popover.Dropdown style={{ pointerEvents: "none" }}>
-        <UserCard name={name} image={image} />
-      </Popover.Dropdown>
-    </Popover>
-  );
-};
+  image: string | null;
+}) => (
+  <HoverCard withArrow position={"bottom-start"}>
+    <HoverCard.Target>
+      <Avatar src={image} name={name} size={"sm"} className={"mr-2"} />
+    </HoverCard.Target>
+    <HoverCard.Dropdown>
+      <UserCard name={name} image={image} />
+    </HoverCard.Dropdown>
+  </HoverCard>
+);

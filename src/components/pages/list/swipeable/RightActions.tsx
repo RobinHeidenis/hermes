@@ -1,6 +1,8 @@
-import { api } from "~/utils/api";
-import { SwipeAction, TrailingActions } from "react-swipeable-list";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { TrashIcon } from "lucide-react";
+import { SwipeAction, TrailingActions } from "react-swipeable-list";
+import { listQuery, updateOptimistically } from "~/lib/queries";
+import { deleteItem } from "~/server/functions/lists";
 
 export const RightActions = ({
   listId,
@@ -9,30 +11,23 @@ export const RightActions = ({
   listId: string;
   itemId: string;
 }) => {
-  const utils = api.useUtils();
-  const { mutate: deleteItem } = api.item.deleteItem.useMutation({
-    onSuccess: () => {
-      utils.list.getList.setData({ listId }, (data) => {
-        if (!data) return data;
-
-        const updatedItems = data.items.filter((i) => i.id !== itemId);
-
-        return { ...data, items: updatedItems };
-      });
-    },
+  const queryClient = useQueryClient();
+  const { mutate } = useMutation({
+    mutationFn: () => deleteItem({ data: { itemId } }),
+    onMutate: () =>
+      updateOptimistically(queryClient, listQuery(listId), (list) => ({
+        ...list,
+        items: list.items.filter((item) => item.id !== itemId),
+      })),
+    onError: (_error, _variables, result) => result?.rollback(),
   });
 
   return (
     <TrailingActions>
-      <SwipeAction
-        destructive
-        onClick={() => {
-          deleteItem({ itemId, listId });
-        }}
-      >
+      <SwipeAction destructive onClick={() => mutate()}>
         <div
           className={
-            "flex h-full flex-col items-end !justify-center bg-red-700 pr-5"
+            "flex h-full flex-col items-end justify-center! bg-red-700 pr-5"
           }
         >
           <div className={"flex w-fit flex-col items-center"}>
