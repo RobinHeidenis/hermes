@@ -114,8 +114,11 @@ On the server:
 git clone https://github.com/RobinHeidenis/hermes.git && cd hermes
 cp .env.example .env   # set APP_URL to the public https address
 mkdir data
-docker compose up -d --build
+docker compose up -d
 ```
+
+This downloads the image that GitHub Actions publishes on every push to `main`. To build it on the server instead, run
+`docker compose up -d --build`.
 
 The container listens on `127.0.0.1:3000` and expects a reverse proxy in front of it that handles HTTPS. If the proxy
 runs in Docker too, put both in the same network and point it at `hermes:3000`.
@@ -127,7 +130,9 @@ Failed logins and signups are limited per IP address, which the app reads from t
 that header by default. With another proxy, make sure it does too. Don't expose the port directly, because then anyone
 can fake the header.
 
-To update, run `git pull && docker compose up -d --build`.
+To update, run `docker compose pull && docker compose up -d`. To go back to an older version, set the image in
+`compose.yaml` to a commit tag such as `ghcr.io/robinheidenis/hermes:sha-1a2b3c4`. If the update changed the database,
+also restore a backup from before it.
 
 ### Backups
 

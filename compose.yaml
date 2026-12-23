@@ -1,7 +1,7 @@
 services:
   hermes:
     build: .
-    image: hermes
+    image: ghcr.io/robinheidenis/hermes:latest
     restart: unless-stopped
     init: true
     env_file: .env
