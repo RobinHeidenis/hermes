@@ -280,8 +280,8 @@ importers:
         specifier: ^0.31.11
         version: 0.31.11
       nitro:
-        specifier: 3.0.261211-rc
-        version: 3.0.261211-rc
+        specifier: 3.0.261221-rc
+        version: 3.0.261221-rc
       node:
         specifier: runtime:^26.0.0
         version: runtime:26.15.1
@@ -2090,8 +2090,8 @@ packages:
     cpu: [x64, arm64]
     os: [win32]
 
-  nitro@3.0.261211-rc:
-    resolution: {integrity: sha512-10t9Y/hRS+Cs6mb6fz8JSfF2K6fcRnQHec7vJFKv5wcVgpJghO/TA1gZkrSH4QjKsGr3ZNmuE9iUvaejPggdjg==}
+  nitro@3.0.261221-rc:
+    resolution: {integrity: sha512-iiZXZBLUR1uRmwlW4njWnqdif7bDIskybuVitfxfZMnS4Q0R6BFPOpxXysri9ot9MhLeu75vkrRO38T1GgO7RA==}
     engines: {node: '>=22.22.0'}
     hasBin: true
 
@@ -4055,7 +4055,7 @@ snapshots:
   napi-windows-process-start-time@0.1.0:
     optional: true
 
-  nitro@3.0.261211-rc:
+  nitro@3.0.261221-rc:
     dependencies:
       crossws: 0.4.17(srvx@1.0.11)
       env-runner: 0.3.14
