@@ -146,19 +146,6 @@ It writes `data/backups/hermes-<date>.db` and keeps the last 14. Run it from cro
 another machine. To restore, stop the container, delete `data/hermes.db-wal` and `data/hermes.db-shm`, put the backup
 in place as `data/hermes.db`, and start the container again.
 
-### Moving over from the Postgres version
-
-Run this on any machine with the repository and pnpm. It only reads from the old database.
-
-```sh
-pnpm install
-DATABASE_URL='postgresql://...' pnpm db:import
-```
-
-This creates `data/hermes.db`. Copy it to the `data` folder on the server before the first start. Anything changed in
-the old app after the import isn't copied, so point the domain at the new server right after. Passwords, Discord
-accounts and logged in sessions keep working.
-
 ## Screenshots
 
 ### Workspaces

@@ -15,5 +15,5 @@
     "noUncheckedIndexedAccess": true,
     "paths": { "~/*": ["./src/*"] }
   },
-  "include": ["src", "scripts", "*.ts"]
+  "include": ["src", "*.ts"]
 }
