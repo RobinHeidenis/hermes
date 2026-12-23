@@ -10,11 +10,12 @@ import {
   Text,
   Title,
   UnstyledButton,
-  useMantineTheme,
 } from "@mantine/core";
-import { type PropsWithChildren } from "react";
+import { useDisclosure } from "@mantine/hooks";
+import { useQuery } from "@tanstack/react-query";
+import { Link, useParams } from "@tanstack/react-router";
 import {
-  BarChart3Icon,
+  ChartNoAxesColumnIcon,
   ChevronRight,
   CreditCardIcon,
   HomeIcon,
@@ -24,50 +25,23 @@ import {
   StoreIcon,
   UserIcon,
 } from "lucide-react";
-import { NextNavLink } from "~/components/navigation/NextNavLink";
-import { useRouter } from "next/router";
-import { api } from "~/utils/api";
-import Link from "next/link";
-import { useDisclosure } from "@mantine/hooks";
-import { Icon } from "~/components/Icon";
-import type { User } from "lucia";
-import { SignOutForm } from "~/components/navigation/SignOutForm";
+import type { PropsWithChildren } from "react";
 import { openLoyaltyCardModal } from "~/components/modals/LoyaltyCardModal";
+import { MenuLink } from "~/components/navigation/links";
+import { SignOutForm } from "~/components/navigation/SignOutForm";
+import { menuQuery } from "~/lib/queries";
+import type { User } from "~/lib/types";
 
-const AppLogo = () => {
-  const isFirefox =
-    typeof window !== "undefined" &&
-    navigator &&
-    navigator?.userAgent.indexOf("Firefox") > -1;
-
-  return (
-    <>
-      <Image
-        src={"/logo.png"}
-        width={80}
-        height={80}
-        className={"mr-2 w-16"}
-        alt={"logo"}
-      />
-      <Title className={isFirefox ? "mt-2" : ""}>Hermes</Title>
-    </>
-  );
-};
+const icon = "h-4 w-4";
+const exact = { exact: true };
 
 export const CustomAppShell = ({
   children,
   user,
 }: PropsWithChildren<{ user: User | null }>) => {
-  const { white } = useMantineTheme();
-  const { pathname, asPath, query } = useRouter();
-  const [opened, { toggle }] = useDisclosure();
-  const { data: defaultWorkspace } = api.user.getDefaultWorkspace.useQuery(
-    undefined,
-    { enabled: !!user },
-  );
-  const { data: menuData } = api.user.getMenuData.useQuery(undefined, {
-    enabled: !!user,
-  });
+  const { workspaceId } = useParams({ strict: false });
+  const [opened, { toggle, close }] = useDisclosure();
+  const { data: menu } = useQuery({ ...menuQuery, enabled: !!user });
 
   return (
     <AppShell
@@ -83,58 +57,55 @@ export const CustomAppShell = ({
         pl={"sm"}
         className={"flex flex-row items-center justify-between"}
       >
-        <Burger opened={opened} onClick={toggle} hiddenFrom="md" size="sm" />
-        <Group
-          justify={"space-between"}
-          className={
-            "hover:bg[--mantine-color-default-hover] flex items-center"
-          }
-        >
+        <Burger
+          opened={opened}
+          onClick={toggle}
+          hiddenFrom="md"
+          size="sm"
+          aria-label={"Toggle navigation"}
+        />
+        <Group justify={"space-between"} className={"flex items-center"}>
           <Link
-            href={"/workspace"}
-            className={
-              "hover:bg[--mantine-color-default-hover] flex items-center rounded-md px-2 py-1"
-            }
+            to={"/workspace"}
+            className={"flex items-center rounded-md px-2 py-1"}
           >
-            <AppLogo />
+            <Image
+              src={"/logo.png"}
+              width={80}
+              height={80}
+              className={"mr-2 w-16"}
+              alt={""}
+            />
+            <Title>Hermes</Title>
           </Link>
           <Group ml="xl" gap={0} visibleFrom={"md"}>
-            {defaultWorkspace && (
-              <NextNavLink
-                href={`/workspace/${defaultWorkspace.id}`}
-                pathname={asPath}
+            {menu?.defaultWorkspaceId && (
+              <MenuLink
+                to={"/workspace/$workspaceId"}
+                params={{ workspaceId: menu.defaultWorkspaceId }}
+                activeOptions={exact}
                 label={"Default workspace"}
-                className={"mr-2 w-fit rounded-md"}
-                leftSection={
-                  <Icon
-                    IconComponent={HomeIcon}
-                    className={"h-4 w-4"}
-                    firefoxMarginClass={"mb-1"}
-                  />
-                }
+                className={"mr-2 w-fit"}
+                leftSection={<HomeIcon className={icon} />}
               />
             )}
-            <NextNavLink
-              href={"/workspace"}
+            <MenuLink
+              to={"/workspace"}
+              activeOptions={exact}
               label={"Workspaces"}
-              className={"w-fit rounded-md"}
-              pathname={pathname}
-              leftSection={
-                <Icon
-                  IconComponent={StoreIcon}
-                  className={"h-4 w-4"}
-                  firefoxMarginClass={"mb-1"}
-                />
-              }
+              className={"w-fit"}
+              leftSection={<StoreIcon className={icon} />}
             />
           </Group>
         </Group>
 
-        {user && (
+        {user ? (
           <Menu zIndex={400}>
             <Menu.Target>
               <UnstyledButton
-                className={`mr-5 flex items-center rounded-md p-2 hover:bg-[--mantine-color-default-hover]`}
+                className={
+                  "mr-5 flex items-center rounded-md p-2 hover:bg-(--mantine-color-default-hover)"
+                }
               >
                 <Avatar src={user.image} />
                 <Text visibleFrom={"sm"} className={"ml-3"}>
@@ -147,37 +118,28 @@ export const CustomAppShell = ({
               <Menu.Label className={"flex items-center"}>
                 <Avatar src={user.image} className={"mr-3"} />
                 <div>
-                  <Text c={white}>{user.name}</Text>
+                  <Text c={"white"}>{user.name}</Text>
                   {user.email}
                 </div>
               </Menu.Label>
               <Menu.Divider />
               <Menu.Item
-                renderRoot={() => (
-                  <NextNavLink
-                    href={"/me"}
-                    label={"Profile"}
-                    leftSection={<UserIcon className={"h-4 w-4"} />}
-                    pathname={pathname}
-                  />
-                )}
-              />
+                leftSection={<UserIcon className={"h-4 w-4"} />}
+                renderRoot={(props) => <Link to={"/me"} {...props} />}
+              >
+                Profile
+              </Menu.Item>
               <Menu.Item
-                renderRoot={() => (
-                  <NextNavLink
-                    href={"/workspace"}
-                    label={"Workspaces"}
-                    leftSection={<LayoutDashboardIcon className={"h-4 w-4"} />}
-                    pathname={pathname}
-                  />
-                )}
-              />
+                leftSection={<LayoutDashboardIcon className={"h-4 w-4"} />}
+                renderRoot={(props) => <Link to={"/workspace"} {...props} />}
+              >
+                Workspaces
+              </Menu.Item>
               <Menu.Divider />
               <SignOutForm>
                 <Menu.Item
                   color="red"
                   leftSection={<LogOutIcon className={"h-4 w-4"} />}
-                  component={"button"}
                   type={"submit"}
                 >
                   Sign out
@@ -185,131 +147,140 @@ export const CustomAppShell = ({
               </SignOutForm>
             </Menu.Dropdown>
           </Menu>
+        ) : (
+          <div />
         )}
       </AppShell.Header>
 
       <AppShell.Navbar p="sm" px={4}>
-        <AppShell.Section className={"mb-3 w-full"}>
-          <UnstyledButton
-            className={`flex w-full items-center justify-between rounded-md px-3 py-2 ${
-              pathname === "/me"
-                ? "bg-[--mantine-primary-color-light] text-[--mantine-primary-color-light-color] hover:bg-[--mantine-primary-color-light-hover]"
-                : "hover:bg-[--mantine-color-default-hover]"
-            }`}
-            component={Link}
-            href={"/me"}
-            onClick={toggle}
-          >
-            <Group>
-              <Avatar src={user?.image} radius={"xl"} />
-              <div className={"flex flex-col"}>
-                <Text size="md" fw={500}>
-                  {user?.name}
-                </Text>
-                <Text c="dimmed" size={"xs"}>
-                  {user?.email}
-                </Text>
-              </div>
-            </Group>
-            <ChevronRight className={"h-5 w-5 text-gray-400"} />
-          </UnstyledButton>
-        </AppShell.Section>
-        <AppShell.Section className={"ml-3"}>
-          Where do you want to go?
-        </AppShell.Section>
-        <NextNavLink
-          href={"/workspace"}
-          label={"Workspaces overview"}
-          className={"rounded-md"}
-          pathname={pathname}
-          leftSection={
-            <Icon
-              IconComponent={StoreIcon}
-              className={"h-4 w-4"}
-              firefoxMarginClass={"mb-1"}
+        {user && (
+          <>
+            <AppShell.Section className={"mb-3 w-full"}>
+              <Link
+                to={"/me"}
+                onClick={close}
+                className={
+                  "flex w-full items-center justify-between rounded-md px-3 py-2"
+                }
+                activeProps={{
+                  className:
+                    "bg-(--mantine-primary-color-light) text-(--mantine-primary-color-light-color) hover:bg-(--mantine-primary-color-light-hover)",
+                }}
+                inactiveProps={{
+                  className: "hover:bg-(--mantine-color-default-hover)",
+                }}
+              >
+                <Group>
+                  <Avatar src={user.image} radius={"xl"} />
+                  <div className={"flex flex-col"}>
+                    <Text size="md" fw={500}>
+                      {user.name}
+                    </Text>
+                    <Text c="dimmed" size={"xs"}>
+                      {user.email}
+                    </Text>
+                  </div>
+                </Group>
+                <ChevronRight className={"h-5 w-5 text-gray-400"} />
+              </Link>
+            </AppShell.Section>
+            <AppShell.Section className={"ml-3"}>
+              Where do you want to go?
+            </AppShell.Section>
+            <MenuLink
+              to={"/workspace"}
+              activeOptions={exact}
+              onClick={close}
+              label={"Workspaces overview"}
+              leftSection={<StoreIcon className={icon} />}
             />
-          }
-        />
-        <AppShell.Section grow component={ScrollArea} className={"mb-10"}>
-          {menuData?.workspaces.map((workspace) => (
-            <NavLink
-              className={"flex items-center rounded-md"}
-              key={`workspace-${workspace.id}`}
-              leftSection={<StoreIcon className={"h-4 w-4"} />}
-              label={workspace.name}
-              defaultOpened={workspace.id === query.workspace}
-              active={workspace.id === query.workspace}
-            >
-              <NextNavLink
-                className={"flex items-center rounded-md"}
-                leftSection={<HomeIcon className={"h-4 w-4"} />}
-                href={`/workspace/${workspace.id}`}
-                label={"Workspace"}
-                onClick={toggle}
-                pathname={asPath}
-              />
-              <Text className={"mb-1 ml-3 mt-2"} size={"sm"} fw={700}>
-                Lists
-              </Text>
-              {workspace.lists.map((list) => (
-                <NextNavLink
-                  key={`list-${list.id}`}
-                  className={"flex items-center rounded-md"}
-                  leftSection={<ListTodoIcon className={"h-4 w-4"} />}
-                  href={`/workspace/${workspace.id}/list/${list.id}`}
-                  label={list.name ?? "list"}
-                  onClick={toggle}
-                  pathname={asPath}
-                />
-              ))}
-              <Text className={"mb-1 ml-3 mt-2"} size={"sm"} fw={700}>
-                Loyalty cards
-              </Text>
-              {workspace.loyaltyCards.map((loyaltyCard) => (
+            <AppShell.Section grow component={ScrollArea} className={"mb-10"}>
+              {menu?.workspaces.map((workspace) => {
+                const isCurrent = workspace.id === workspaceId;
+                return (
+                  <NavLink
+                    className={"flex items-center rounded-md"}
+                    key={`${workspace.id}-${isCurrent}`}
+                    component={"button"}
+                    leftSection={<StoreIcon className={"h-4 w-4"} />}
+                    label={workspace.name}
+                    defaultOpened={isCurrent}
+                    active={isCurrent}
+                  >
+                    <MenuLink
+                      to={"/workspace/$workspaceId"}
+                      params={{ workspaceId: workspace.id }}
+                      activeOptions={exact}
+                      onClick={close}
+                      leftSection={<HomeIcon className={"h-4 w-4"} />}
+                      label={"Workspace"}
+                    />
+                    <MenuHeading>Lists</MenuHeading>
+                    {workspace.lists.map((list) => (
+                      <MenuLink
+                        key={list.id}
+                        to={"/workspace/$workspaceId/list/$listId"}
+                        params={{ workspaceId: workspace.id, listId: list.id }}
+                        onClick={close}
+                        leftSection={<ListTodoIcon className={"h-4 w-4"} />}
+                        label={list.name}
+                      />
+                    ))}
+                    <MenuHeading>Loyalty cards</MenuHeading>
+                    {workspace.loyaltyCards.map((card) => (
+                      <NavLink
+                        key={card.id}
+                        component={"button"}
+                        className={"flex items-center rounded-md"}
+                        leftSection={<CreditCardIcon className={"h-4 w-4"} />}
+                        label={card.name}
+                        onClick={() => {
+                          close();
+                          openLoyaltyCardModal({
+                            card,
+                            workspaceId: workspace.id,
+                          });
+                        }}
+                      />
+                    ))}
+                    <MenuHeading>Expenses</MenuHeading>
+                    <MenuLink
+                      to={"/workspace/$workspaceId/expenses"}
+                      params={{ workspaceId: workspace.id }}
+                      onClick={close}
+                      leftSection={
+                        <ChartNoAxesColumnIcon className={"h-4 w-4"} />
+                      }
+                      label={"Expense overview"}
+                    />
+                  </NavLink>
+                );
+              })}
+            </AppShell.Section>
+            <AppShell.Section>
+              <SignOutForm>
                 <NavLink
-                  key={`loyaltycard-${loyaltyCard.id}`}
-                  className={"flex items-center rounded-md"}
-                  leftSection={<CreditCardIcon className={"h-4 w-4"} />}
-                  label={loyaltyCard.name}
-                  onClick={() => {
-                    toggle();
-                    openLoyaltyCardModal({
-                      card: loyaltyCard,
-                      workspaceId: workspace.id,
-                    });
-                  }}
+                  leftSection={<LogOutIcon className={"h-4 w-4"} />}
+                  label={"Sign out"}
+                  component={"button"}
+                  className={
+                    "self-end text-red-500 hover:bg-(--mantine-color-red-light-hover)"
+                  }
+                  type={"submit"}
                 />
-              ))}
-              <Text className={"mb-1 ml-3 mt-2"} size={"sm"} fw={700}>
-                Expenses
-              </Text>
-              <NextNavLink
-                className={"flex items-center rounded-md"}
-                leftSection={<BarChart3Icon className={"h-4 w-4"} />}
-                href={`/workspace/${workspace.id}/expenses`}
-                pathname={asPath}
-                label={"Expense overview"}
-                onClick={toggle}
-              />
-            </NavLink>
-          ))}
-        </AppShell.Section>
-        <AppShell.Section>
-          <SignOutForm>
-            <NavLink
-              leftSection={<LogOutIcon className={"h-4 w-4"} />}
-              label={"Sign out"}
-              component={"button"}
-              className={
-                "self-end text-red-500 hover:bg-[--mantine-color-red-light-hover]"
-              }
-              type={"submit"}
-            />
-          </SignOutForm>
-        </AppShell.Section>
+              </SignOutForm>
+            </AppShell.Section>
+          </>
+        )}
       </AppShell.Navbar>
 
       <AppShell.Main>{children}</AppShell.Main>
     </AppShell>
   );
 };
+
+const MenuHeading = ({ children }: PropsWithChildren) => (
+  <Text className={"mt-2 mb-1 ml-3"} size={"sm"} fw={700}>
+    {children}
+  </Text>
+);

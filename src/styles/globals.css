@@ -1,9 +1,17 @@
-@import "tailwind.css";
-/* This gets resolved correctly, the editor is wrong */
-/*noinspection CssUnknownTarget*/
-@import "@mantine/core/styles.css";
-@import '@mantine/notifications/styles.css';
-@tailwind utilities;
+@layer theme, base, mantine, components, utilities;
+
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/preflight.css" layer(base);
+@import "@mantine/core/styles.layer.css";
+@import "@mantine/dates/styles.layer.css";
+@import "@mantine/notifications/styles.layer.css";
+@import "react-swipeable-list/dist/styles.css";
+@import "tailwindcss/utilities.css" layer(utilities);
+
+@theme {
+  --breakpoint-xs: 36rem;
+  --breakpoint-3xl: 131.25rem;
+}
 
 @keyframes swipeableListContentSlide {
   0% {
@@ -24,12 +32,18 @@
 }
 
 /* Target the leading actions of the first swipeable list item that has a child with the .slide-animation class */
-.swipeable-list-item:has(.swipeable-list-item__content > .slide-animation):first-of-type .swipeable-list-item__leading-actions {
+.swipeable-list-item:has(
+    .swipeable-list-item__content > .slide-animation
+  ):first-of-type
+  .swipeable-list-item__leading-actions {
   animation: swipeableListActionsSlide 700ms ease-in-out 4 alternate;
 }
 
 /* Target the content of the first swipeable list item that has a child with the .slide-animation class */
-.swipeable-list-item:has(.swipeable-list-item__content > .slide-animation):first-of-type .swipeable-list-item__content {
+.swipeable-list-item:has(
+    .swipeable-list-item__content > .slide-animation
+  ):first-of-type
+  .swipeable-list-item__content {
   animation: swipeableListContentSlide 700ms ease-in-out 4 alternate;
 }
 

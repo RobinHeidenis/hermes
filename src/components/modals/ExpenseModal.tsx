@@ -1,48 +1,31 @@
-import {
-  Badge,
-  Button,
-  Loader,
-  Text,
-  ThemeIcon,
-  Title,
-  Tooltip,
-} from "@mantine/core";
+import { Badge, Button, Text, ThemeIcon, Title, Tooltip } from "@mantine/core";
 import { modals } from "@mantine/modals";
-import { type categoryEnum, categoryToIconMap } from "~/server/db/schema";
+import { useMutation } from "@tanstack/react-query";
 import { CalendarIcon, PencilIcon, TagIcon, Trash2Icon } from "lucide-react";
-import dayjs from "dayjs";
-import { api } from "~/utils/api";
-import { useRouter } from "next/router";
-import { openEditExpenseModal } from "~/components/modals/EditExpenseModal";
+import { openEditExpenseModal } from "~/components/modals/ExpenseForm";
+import { categoryDisplay } from "~/lib/categories";
+import { formatExpenseDate, formatPrice } from "~/lib/format";
+import type { Expense } from "~/lib/types";
+import { deleteExpense } from "~/server/functions/expenses";
 
-interface ExpenseModalProps {
-  id: string;
-  name: string;
-  price: string;
-  category: (typeof categoryEnum.enumValues)[number];
-  monthly: boolean;
-  createdAt: Date;
-}
-
-export const ExpenseModal = ({
-  id,
-  name,
-  price,
-  category,
-  monthly,
-  createdAt,
-}: ExpenseModalProps) => {
-  const { Icon, color } = categoryToIconMap[category];
-  const utils = api.useUtils();
-  const { query } = useRouter();
-  const { mutate, isLoading } = api.expense.deleteExpense.useMutation({
-    onSuccess: () => {
-      void utils.expense.getLast50Expenses.invalidate({
-        workspaceId: query.workspace as string,
-      });
-      modals.closeAll();
-    },
+const ExpenseModal = ({ expense }: { expense: Expense }) => {
+  const { Icon, color } = categoryDisplay[expense.category];
+  const { mutate, isPending } = useMutation({
+    mutationFn: () => deleteExpense({ data: { expenseId: expense.id } }),
+    onSuccess: () => modals.closeAll(),
   });
+
+  const confirmDelete = () =>
+    modals.openConfirmModal({
+      title: "Delete expense?",
+      children: "Are you sure you want to delete this expense?",
+      labels: { confirm: "Delete", cancel: "Cancel" },
+      confirmProps: {
+        color: "red",
+        leftSection: <Trash2Icon className={"h-4 w-4"} />,
+      },
+      onConfirm: mutate,
+    });
 
   return (
     <div className={"flex flex-col"}>
@@ -58,46 +41,33 @@ export const ExpenseModal = ({
           </ThemeIcon>
           <div>
             <Text size={"md"} fw={700}>
-              {name}
+              {expense.name}
             </Text>
-            <div className={"flex items-center"}>
-              <Text c={"dimmed"}>
-                {createdAt
-                  ? monthly
-                    ? dayjs(createdAt).format("MMMM")
-                    : dayjs(createdAt).format("DD/MM/YYYY")
-                  : "Unknown"}
-              </Text>
-            </div>
+            <Text c={"dimmed"}>{formatExpenseDate(expense)}</Text>
           </div>
         </div>
-        <div>
-          <div className={"flex items-center"}>
-            <Text size={"lg"} fw={700}>
-              {Intl.NumberFormat("nl-NL", {
-                style: "currency",
-                currency: "EUR",
-              }).format(parseFloat(price ?? "0"))}
-            </Text>
-          </div>
-        </div>
+        <Text size={"lg"} fw={700}>
+          {formatPrice(expense.price)}
+        </Text>
       </div>
       <div className={"mt-3 flex items-center gap-x-2"}>
-        <Tooltip label={"This expense is for a whole month"} color={"gray"}>
-          <Badge
-            color={"lime"}
-            variant={"light"}
-            leftSection={<CalendarIcon className={"h-3 w-3"} />}
-          >
-            Monthly
-          </Badge>
-        </Tooltip>
+        {expense.monthly && (
+          <Tooltip label={"This expense is for a whole month"} color={"gray"}>
+            <Badge
+              color={"lime"}
+              variant={"light"}
+              leftSection={<CalendarIcon className={"h-3 w-3"} />}
+            >
+              Monthly
+            </Badge>
+          </Tooltip>
+        )}
         <Badge
           color={color}
           variant={"light"}
           leftSection={<TagIcon className={"h-3 w-3"} />}
         >
-          {category}
+          {expense.category}
         </Badge>
       </div>
       <div className={"mt-6"}>
@@ -105,46 +75,16 @@ export const ExpenseModal = ({
           Actions
         </Title>
         <Button
-          onClick={() =>
-            openEditExpenseModal({
-              expense: {
-                id,
-                name,
-                price,
-                category,
-                monthly,
-                createdAt,
-                workspaceId: query.workspace as string,
-              },
-            })
-          }
+          onClick={() => openEditExpenseModal(expense)}
           variant={"light"}
-          className={"mb-3 mt-1 w-full"}
+          className={"mt-1 mb-3 w-full"}
           leftSection={<PencilIcon className={"h-4 w-4"} />}
         >
           Edit
         </Button>
         <Button
-          onClick={() =>
-            modals.openConfirmModal({
-              title: "Delete expense?",
-              children: "Are you sure you want to delete this expense?",
-              confirmProps: {
-                color: "red",
-                title: "Delete",
-                leftSection: isLoading ? (
-                  <Loader color={"white"} size={"xs"} />
-                ) : (
-                  <Trash2Icon className={"h-4 w-4"} />
-                ),
-              },
-              onConfirm: () => mutate({ expenseId: id }),
-              labels: {
-                confirm: "Delete",
-                cancel: "Cancel",
-              },
-            })
-          }
+          onClick={confirmDelete}
+          loading={isPending}
           bg={"dark.5"}
           c="gray.3"
           className={"w-full"}
@@ -157,9 +97,8 @@ export const ExpenseModal = ({
   );
 };
 
-export const openExpenseModal = (props: ExpenseModalProps) => {
+export const openExpenseModal = (expense: Expense) =>
   modals.open({
     title: "View expense",
-    children: <ExpenseModal {...props} />,
+    children: <ExpenseModal expense={expense} />,
   });
-};

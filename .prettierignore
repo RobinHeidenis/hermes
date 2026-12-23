@@ -1,0 +1,8 @@
+.output
+.nitro
+.tanstack
+data
+drizzle/meta
+pnpm-lock.yaml
+src/routeTree.gen.ts
+README.md

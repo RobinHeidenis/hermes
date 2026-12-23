@@ -1,0 +1,13 @@
+services:
+  hermes:
+    build: .
+    image: hermes
+    restart: unless-stopped
+    init: true
+    env_file: .env
+    environment:
+      TZ: Europe/Amsterdam
+    ports:
+      - "127.0.0.1:3000:3000"
+    volumes:
+      - ./data:/data

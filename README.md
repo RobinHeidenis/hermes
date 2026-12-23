@@ -3,8 +3,7 @@
         <img src="public/logo.png" alt="Logo" width="80" height="80">
     </a>
     <h1>Hermes</h1>
-    <p><i>Shopping list and expenses tracker*</i></p>
-    <p><sup>*Expenses tracker not included (coming soon™️)</sup></p>
+    <p><i>Shopping list and expenses tracker</i></p>
 </div>
 
 <!-- TOC -->
@@ -20,11 +19,12 @@
             <li><a href="#language">Language</a></li>
             <li><a href="#framework">Framework</a></li>
             <li><a href="#styling--components">Styling & Components</a></li>
-            <li><a href="#secured-by">Secured by</a></li>
             <li><a href="#database">Database</a></li>
             <li><a href="#hosted-on">Hosted on</a></li>
           </ul>
         </li>
+        <li><a href="#development">Development</a></li>
+        <li><a href="#deployment">Deployment</a></li>
         <li>
           <a href="#screenshots">Screenshots</a>
           <ul>
@@ -62,13 +62,10 @@ the app.
 - [x] Dark mode
 - [x] Swipe to check and delete items
 - [x] Cutting edge new features (View transitions)
-- [ ] Expenses tracker
+- [x] Expenses tracker
 - [ ] Bugs (hopefully)
 
 ## Technologies
-
-Created using
-the [![T3 Stack](https://img.shields.io/badge/Stack-%23000.svg?style=for-the-badge&logo=data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjU4IiBoZWlnaHQ9IjE5OSIgdmlld0JveD0iMCAwIDI1OCAxOTkiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxwYXRoIGZpbGwtcnVsZT0iZXZlbm9kZCIgY2xpcC1ydWxlPSJldmVub2RkIiBkPSJNMTY1LjczNSAyNS4wNzAxTDE4OC45NDcgMC45NzI0MTJIMC40NjU5OTRWMjUuMDcwMUgxNjUuNzM1WiIgZmlsbD0iI2UyZThmMCIvPgo8cGF0aCBkPSJNMTYzLjk4MSA5Ni4zMjM5TDI1NC4wMjIgMy42ODMxNEwyMjEuMjA2IDMuNjgyOTVMMTQ1LjYxNyA4MC43NjA5TDE2My45ODEgOTYuMzIzOVoiIGZpbGw9IiNlMmU4ZjAiLz4KPHBhdGggZD0iTTIzMy42NTggMTMxLjQxOEMyMzMuNjU4IDE1NS4wNzUgMjE0LjQ4IDE3NC4yNTQgMTkwLjgyMyAxNzQuMjU0QzE3MS43MTUgMTc0LjI1NCAxNTUuNTEzIDE2MS43MzggMTUwIDE0NC40MzlMMTQ2LjYyNSAxMzMuODQ4TDEyNy4zMjkgMTUzLjE0M0wxMjkuMDkyIDE1Ny4zMzZDMTM5LjIxNSAxODEuNDIxIDE2My4wMzQgMTk4LjM1NCAxOTAuODIzIDE5OC4zNTRDMjI3Ljc5MSAxOTguMzU0IDI1Ny43NTkgMTY4LjM4NiAyNTcuNzU5IDEzMS40MThDMjU3Ljc1OSAxMDYuOTM3IDI0NC4zOTkgODUuNzM5NiAyMjQuOTU2IDc0LjA5MDVMMjIwLjM5NSA3MS4zNTgyTDIwMi43MjcgODkuMjUyOEwyMTAuNzg4IDkzLjUwODNDMjI0LjQwMyAxMDAuNjk2IDIzMy42NTggMTE0Ljk4MSAyMzMuNjU4IDEzMS40MThaIiBmaWxsPSIjZTJlOGYwIi8+CjxwYXRoIGZpbGwtcnVsZT0iZXZlbm9kZCIgY2xpcC1ydWxlPSJldmVub2RkIiBkPSJNODguMjYyNSAxOTIuNjY5TDg4LjI2MjYgNDUuNjQ1OUg2NC4xNjQ4TDY0LjE2NDggMTkyLjY2OUg4OC4yNjI1WiIgZmlsbD0iI2UyZThmMCIvPgo8L3N2Zz4K)](https://create.t3.gg/)
 
 The project uses the following technologies:
 
@@ -78,8 +75,7 @@ The project uses the following technologies:
 
 #### Framework:
 
-[![Next JS](https://img.shields.io/badge/Next-black?style=for-the-badge&logo=next.js&logoColor=white)](https://nextjs.org/) <br />
-[![tRPC](https://img.shields.io/badge/tRPC-%232596BE?style=for-the-badge&logo=trpc&logoColor=white)](https://trpc.io) <br />
+[![TanStack Start](https://img.shields.io/badge/TanStack%20Start-%23000.svg?style=for-the-badge&logo=tanstack&logoColor=white)](https://tanstack.com/start) <br />
 [![React](https://img.shields.io/badge/react-%2320232a.svg?style=for-the-badge&logo=react&logoColor=%2361DAFB)](https://react.dev)
 
 #### Styling & Components:
@@ -87,22 +83,76 @@ The project uses the following technologies:
 [![TailwindCSS](https://img.shields.io/badge/tailwindcss-%2338B2AC.svg?style=for-the-badge&logo=tailwind-css&logoColor=white)](https://tailwindcss.com) <br/>
 [![Mantine](https://img.shields.io/badge/mantine-%23339AF0.svg?style=for-the-badge&logo=mantine&logoColor=white)](https://mantine.dev)
 
-#### Secured by:
-
-Currently: <br/>
-[![Lucia](https://img.shields.io/badge/Lucia-%237357ff.svg?style=for-the-badge&logo=data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAIAAABvFaqvAAAB/klEQVR4nKzV/08ScRjA8fdRydKt5UZrUa3YapW1lRXVMv0/8webrdr6A1y/tFlyiOjGFw+RElxEX0iMizOyyX1pz3FDmjJBvH3GnufD3YuHz91zn+OO43AUh+/AM2rb6H+OAprPo+b7hmyI5Ih8wLb7g7Kf2dTRa2il/qA5DUwUk/fZPqCqgZYXRTFZ+UTFOCw0r+E0uDDM5QA0UFcOBdk20YTUMnGL8ZtgEctgWb1DmY/UdPw+HowQvsbgMQyDVKF3SF2SZQ7f4KQf/wAPr0uqpnuEqjqrWfd/3fNmJkYlzRWo6L1AakyWORTkYtCbCZ7hynkpai7RNWSaLETlmrGwpGvr5NwWGXeLWkjQMLuDtDRbOoMnuHuHapWpaZ69YPMnoyMMDVDfIrnfw7kPFH0nvxx2V2dykt+/qNd4OiX3/tFt+UqNdwFVyqxl5OzHT3g5zbei2yIW5a88f8XYfYkL63zfOAiKzaI0CIVYTZOOe42GO7QUySRXL8lMdE9R/0Fmg6VZeYiHTzPz2lNaA5M3M5wakmBxkZ2dztBynLqB4qDF5fZ7tVhe0Pxcdvtm2yCR6gzF30ruA9sUTog2pRlYf71AjXSAyiWKOQ9qDcVuU6xdTjEpFii1ve2U1i6ib/DjiwStXaV9e3EUUJpX7AZnzxEI7IH6PP4FAAD//95W9ZuRzsYBAAAAAElFTkSuQmCC)](https://lucia-auth.com)
-
-Previously: <br/>
-[![Auth0](https://img.shields.io/badge/Auth0-%23EB5424.svg?style=for-the-badge&logo=auth0&logoColor=white)](https://auth0.com/)
-
 #### Database:
 
-[![Neon](https://img.shields.io/badge/Neon%20(postgresql)-%234169E1.svg?style=for-the-badge&logo=postgresql&logoColor=white)](https://neon.tech) <br />
+[![SQLite](https://img.shields.io/badge/SQLite-%23003B57.svg?style=for-the-badge&logo=sqlite&logoColor=white)](https://sqlite.org) <br />
 [![Drizzle](https://img.shields.io/badge/Drizzle%20(ORM)-%23000.svg?style=for-the-badge&logo=data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTYwIiBoZWlnaHQ9IjE2MCIgdmlld0JveD0iMCAwIDE2MCAxNjAiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PHJlY3Qgd2lkdGg9IjkuNjMxMzkiIGhlaWdodD0iNDAuODUxNiIgcng9IjQuODE1NyIgdHJhbnNmb3JtPSJtYXRyaXgoMC44NzMwMjggMC40ODc2NyAtMC40OTcyMTIgMC44Njc2MjkgNDMuNDgwNSA2Ny4zMDM3KSIgZmlsbD0id2hpdGUiPjwvcmVjdD48cmVjdCB3aWR0aD0iOS42MzEzOSIgaGVpZ2h0PSI0MC44NTE2IiByeD0iNC44MTU3IiB0cmFuc2Zvcm09Im1hdHJpeCgwLjg3MzAyOCAwLjQ4NzY3IC0wLjQ5NzIxMiAwLjg2NzYyOSA3Ni45Mzk1IDQ2LjUzNDIpIiBmaWxsPSJ3aGl0ZSI+PC9yZWN0PjxyZWN0IHdpZHRoPSI5LjYzMTM5IiBoZWlnaHQ9IjQwLjg1MTYiIHJ4PSI0LjgxNTciIHRyYW5zZm9ybT0ibWF0cml4KDAuODczMDI4IDAuNDg3NjcgLTAuNDk3MjEyIDAuODY3NjI5IDEyOC40MjQgNDYuNTM1MikiIGZpbGw9IndoaXRlIj48L3JlY3Q+PHJlY3Qgd2lkdGg9IjkuNjMxMzkiIGhlaWdodD0iNDAuODUxNiIgcng9IjQuODE1NyIgdHJhbnNmb3JtPSJtYXRyaXgoMC44NzMwMjggMC40ODc2NyAtMC40OTcyMTIgMC44Njc2MjkgOTQuOTU3IDY3LjMwMzcpIiBmaWxsPSJ3aGl0ZSI+PC9yZWN0Pjwvc3ZnPg==)](https://orm.drizzle.team/)
 
 #### Hosted On:
 
-[![Vercel](https://img.shields.io/badge/vercel-%23000000.svg?style=for-the-badge&logo=vercel&logoColor=white)](https://vercel.com)
+[![Docker](https://img.shields.io/badge/Docker-%232496ED.svg?style=for-the-badge&logo=docker&logoColor=white)](https://docker.com)
+
+## Development
+
+You need [pnpm](https://pnpm.io) 11 or newer. It downloads the right Node version by itself.
+
+```sh
+pnpm install
+pnpm dev
+```
+
+The app runs on http://localhost:3000 and creates its database in `data/hermes.db`. Settings are optional during
+development. Copy `.env.example` to `.env` if you want to change them.
+
+After changing `src/server/schema.server.ts`, run `pnpm db:generate`. Migrations run when the server starts.
+
+## Deployment
+
+On the server:
+
+```sh
+git clone https://github.com/RobinHeidenis/hermes.git && cd hermes
+cp .env.example .env   # set APP_URL to the public https address
+mkdir data
+docker compose up -d --build
+```
+
+The container listens on `127.0.0.1:3000` and expects a reverse proxy in front of it that handles HTTPS. If the proxy
+runs in Docker too, put both in the same network and point it at `hermes:3000`.
+
+The app runs as user 1000, which must be able to write to `data`. If that folder belongs to another user, run
+`sudo chown -R 1000:1000 data`.
+
+Failed logins and signups are limited per IP address, which the app reads from the `X-Forwarded-For` header. Caddy sets
+that header by default. With another proxy, make sure it does too. Don't expose the port directly, because then anyone
+can fake the header.
+
+To update, run `git pull && docker compose up -d --build`.
+
+### Backups
+
+Everything is in `data/hermes.db`. Don't copy that file while the app is running, use the backup command:
+
+```sh
+docker compose exec -T hermes node backup.mjs
+```
+
+It writes `data/backups/hermes-<date>.db` and keeps the last 14. Run it from cron every night, and copy the folder to
+another machine. To restore, stop the container, delete `data/hermes.db-wal` and `data/hermes.db-shm`, put the backup
+in place as `data/hermes.db`, and start the container again.
+
+### Moving over from the Postgres version
+
+Run this on any machine with the repository and pnpm. It only reads from the old database.
+
+```sh
+pnpm install
+DATABASE_URL='postgresql://...' pnpm db:import
+```
+
+This creates `data/hermes.db`. Copy it to the `data` folder on the server before the first start. Anything changed in
+the old app after the import isn't copied, so point the domain at the new server right after. Passwords, Discord
+accounts and logged in sessions keep working.
 
 ## Screenshots
 
@@ -170,7 +220,6 @@ redirects them to the workspace overview.
 Finally, we have the profile page. This page shows your name, email, and profile picture.
 It allows you to change your username (if you've logged in with Discord), and your email (if you signed up with
 email/password).
-Updating your profile here will also update it in Auth0.
 
 ### View transitions
 

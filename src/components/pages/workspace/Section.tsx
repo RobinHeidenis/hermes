@@ -1,9 +1,7 @@
-import type { PropsWithChildren } from "react";
-import type { LucideIcon } from "lucide-react";
-import { ChevronDownIcon } from "lucide-react";
-import { Collapse, Title } from "@mantine/core";
+import { Collapse, Flex, Title, UnstyledButton } from "@mantine/core";
 import { useDisclosure } from "@mantine/hooks";
-import { Icon as IconComponent } from "~/components/Icon";
+import { ChevronDownIcon, type LucideIcon } from "lucide-react";
+import type { PropsWithChildren } from "react";
 
 export const Section = ({
   title,
@@ -18,34 +16,31 @@ export const Section = ({
   const [opened, { toggle }] = useDisclosure(true);
   return (
     <>
-      <div
+      <UnstyledButton
         className={
           "mt-3 flex w-full items-center justify-center md:justify-start"
         }
+        aria-expanded={opened}
         onClick={toggle}
       >
-        <IconComponent
-          IconComponent={Icon}
-          className={"mr-2"}
-          firefoxMarginClass={"mb-2"}
-        />
-        <Title
-          order={2}
-          style={{
-            viewTransitionName: transitionName,
-          }}
-        >
+        <Icon className={"mr-2"} />
+        <Title order={2} style={{ viewTransitionName: transitionName }}>
           {title}
         </Title>
-        <IconComponent
-          IconComponent={ChevronDownIcon}
+        <ChevronDownIcon
           className={`ml-3 h-5 w-5 transition-all ${
             opened ? "rotate-180" : "rotate-0"
           }`}
-          firefoxMarginClass={"mb-2"}
         />
-      </div>
-      <Collapse in={opened}>{children}</Collapse>
+      </UnstyledButton>
+      <Collapse expanded={opened}>
+        <Flex
+          gap={30}
+          className={"mt-5 flex-wrap justify-center md:justify-start"}
+        >
+          {children}
+        </Flex>
+      </Collapse>
     </>
   );
 };

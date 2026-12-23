@@ -1,13 +1,8 @@
-import { type Config } from "drizzle-kit";
+import { defineConfig } from "drizzle-kit";
 
-import { env } from "~/env.mjs";
-
-export default {
-  schema: "./src/server/db/schema/*.ts",
-  driver: "pg",
-  dbCredentials: {
-    connectionString: env.DATABASE_URL,
-  },
-  tablesFilter: ["shoppinglist_*"],
-  out: ".drizzle",
-} satisfies Config;
+export default defineConfig({
+  dialect: "sqlite",
+  schema: "./src/server/schema.server.ts",
+  out: "./drizzle",
+  dbCredentials: { url: process.env.DATABASE_PATH ?? "./data/hermes.db" },
+});

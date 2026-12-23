@@ -1,16 +1,25 @@
-import { useRouter } from "next/router";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useNavigate } from "@tanstack/react-router";
 import type { PropsWithChildren } from "react";
-import { api } from "~/utils/api";
-import { useSetAtom } from "jotai";
-import { userAtom } from "~/utils/userAtom";
+import { authConfigQuery, userQuery } from "~/lib/queries";
+import { logout } from "~/server/functions/auth";
+
+const PUBLIC_QUERIES: unknown[] = [
+  userQuery.queryKey[0],
+  authConfigQuery.queryKey[0],
+];
 
 export const SignOutForm = ({ children }: PropsWithChildren) => {
-  const setUser = useSetAtom(userAtom);
-  const { push } = useRouter();
-  const { mutate } = api.auth.logout.useMutation({
-    onSuccess: () => {
-      setUser(null);
-      void push("/auth/login");
+  const navigate = useNavigate();
+  const queryClient = useQueryClient();
+  const { mutate } = useMutation({
+    mutationFn: () => logout(),
+    onSuccess: async () => {
+      queryClient.setQueryData(userQuery.queryKey, null);
+      await navigate({ to: "/auth/login" });
+      queryClient.removeQueries({
+        predicate: ({ queryKey }) => !PUBLIC_QUERIES.includes(queryKey[0]),
+      });
     },
   });
 

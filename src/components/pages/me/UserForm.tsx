@@ -1,27 +1,44 @@
-import { Button, Image, Loader, TextInput } from "@mantine/core";
+import { Avatar, Button, TextInput } from "@mantine/core";
+import type { UseFormReturnType } from "@mantine/form";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useRouter } from "@tanstack/react-router";
 import { AtSignIcon, CheckIcon, UserIcon } from "lucide-react";
-import { useUserFormContext } from "./updateUserFormContext";
-import { api } from "~/utils/api";
-import { useRouter } from "next/router";
+import type { z } from "zod";
+import { userQuery } from "~/lib/queries";
+import type { updateUserSchema } from "~/schemas/auth";
+import { updateUser } from "~/server/functions/auth";
 
-export const UserForm = ({ image }: { image: string | null | undefined }) => {
-  const form = useUserFormContext();
-  const { reload } = useRouter();
-  const { mutate, isLoading } = api.user.updateUser.useMutation({
-    onSuccess: () => {
-      reload();
+type UserFields = z.infer<typeof updateUserSchema>;
+
+export const UserForm = ({
+  form,
+  image,
+}: {
+  form: UseFormReturnType<UserFields>;
+  image: string | null;
+}) => {
+  const router = useRouter();
+  const queryClient = useQueryClient();
+  const { mutate, isPending } = useMutation({
+    mutationFn: (data: UserFields) => updateUser({ data }),
+    onSuccess: async (_data, values) => {
+      form.resetDirty(values);
+      await queryClient.invalidateQueries(userQuery);
+      await router.invalidate();
     },
   });
 
   return (
     <form
-      onSubmit={form.onSubmit(({ name, email }) => mutate({ name, email }))}
+      onSubmit={form.onSubmit((values) => mutate(values))}
       className={"flex flex-col"}
     >
-      <Image
-        src={image ?? ""}
-        alt={"profile picture"}
-        className={"h-32 w-32 self-center"}
+      <Avatar
+        src={image}
+        name={form.values.name}
+        alt={"Profile picture"}
+        className={"self-center"}
+        size={128}
         radius={"md"}
       />
       <TextInput
@@ -41,11 +58,10 @@ export const UserForm = ({ image }: { image: string | null | undefined }) => {
       />
       <Button
         className={"mt-5 w-32 self-end"}
-        leftSection={
-          isLoading ? <Loader color={"white"} size={"xs"} /> : <CheckIcon />
-        }
+        leftSection={<CheckIcon />}
         type={"submit"}
         disabled={!form.isDirty() || !form.isValid()}
+        loading={isPending}
       >
         Save
       </Button>

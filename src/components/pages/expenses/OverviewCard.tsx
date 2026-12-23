@@ -1,5 +1,6 @@
 import { Card, Text, Title, Tooltip } from "@mantine/core";
 import { TrendingDownIcon, TrendingUpIcon } from "lucide-react";
+import { formatPrice } from "~/lib/format";
 
 export const OverviewCard = ({
   thisMonth,
@@ -7,54 +8,36 @@ export const OverviewCard = ({
   label,
   money,
 }: {
-  thisMonth: number | undefined;
-  previousMonth: number | undefined;
+  thisMonth: number;
+  previousMonth: number;
   label: string;
   money?: boolean;
 }) => {
+  const format = (value: number) => (money ? formatPrice(value) : value);
+  const hasDecreased = thisMonth < previousMonth;
+  const change =
+    previousMonth === 0
+      ? 100
+      : Math.floor(
+          (Math.abs(thisMonth - previousMonth) / Math.abs(previousMonth)) * 100,
+        );
+  const TrendIcon = hasDecreased ? TrendingDownIcon : TrendingUpIcon;
+
   return (
     <Card shadow={"lg"}>
       <Title order={6}>{label}</Title>
-      <Title order={2}>
-        {money
-          ? Intl.NumberFormat("nl-NL", {
-              style: "currency",
-              currency: "EUR",
-            }).format(thisMonth ?? 0)
-          : thisMonth ?? 0}
-      </Title>
-      {thisMonth !== undefined &&
-        previousMonth !== undefined &&
-        !(thisMonth === 0 && previousMonth === 0) && (
-          <Tooltip label={"Previous month: " + previousMonth}>
-            <Text
-              className={"flex items-center gap-x-1"}
-              c={thisMonth < previousMonth ? "green" : "red"}
-            >
-              {thisMonth < previousMonth ? (
-                <>
-                  <TrendingDownIcon className={"h-5 w-5"} />
-                  {thisMonth === 0
-                    ? 100
-                    : Math.floor(
-                        ((previousMonth - thisMonth) / thisMonth) * 100,
-                      )}
-                  %
-                </>
-              ) : (
-                <>
-                  <TrendingUpIcon className={"mb-1 h-5 w-5"} />
-                  {previousMonth === 0
-                    ? 100
-                    : Math.floor(
-                        ((thisMonth - previousMonth) / previousMonth) * 100,
-                      )}
-                  %
-                </>
-              )}
-            </Text>
-          </Tooltip>
-        )}
+      <Title order={2}>{format(thisMonth)}</Title>
+      {(thisMonth !== 0 || previousMonth !== 0) && (
+        <Tooltip label={`Previous month: ${format(previousMonth)}`}>
+          <Text
+            className={"flex items-center gap-x-1"}
+            c={hasDecreased ? "green" : "red"}
+          >
+            <TrendIcon className={"h-5 w-5"} />
+            {change}%
+          </Text>
+        </Tooltip>
+      )}
     </Card>
   );
 };
