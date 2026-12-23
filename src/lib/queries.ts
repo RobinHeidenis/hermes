@@ -26,6 +26,14 @@ export const authConfigQuery = queryOptions({
   staleTime: Infinity,
 });
 
+const SESSION_KEYS: unknown[] = [
+  userQuery.queryKey[0],
+  authConfigQuery.queryKey[0],
+];
+
+export const isAppData = ({ queryKey }: { queryKey: QueryKey }) =>
+  !SESSION_KEYS.includes(queryKey[0]);
+
 export const menuQuery = queryOptions({
   queryKey: ["menu"],
   queryFn: () => getMenu(),

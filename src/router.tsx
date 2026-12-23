@@ -4,7 +4,7 @@ import { createRouter } from "@tanstack/react-router";
 import { setupRouterSsrQueryIntegration } from "@tanstack/react-router-ssr-query";
 import { ErrorPage, LoadingPage, NotFoundPage } from "~/components/StatusPages";
 import { UNAUTHENTICATED } from "~/lib/errors";
-import { userQuery } from "~/lib/queries";
+import { isAppData, userQuery } from "~/lib/queries";
 import { routeTree } from "~/routeTree.gen";
 
 const isNetworkError = (error: Error): boolean => error instanceof TypeError;
@@ -37,7 +37,7 @@ export const getRouter = () => {
       },
       onSettled: () => {
         if (queryClient.isMutating() === 1) {
-          return queryClient.invalidateQueries();
+          return queryClient.invalidateQueries({ predicate: isAppData });
         }
       },
     }),
